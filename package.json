@@ -1,0 +1,40 @@
+{
+  "name": "workos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/web",
+    "apps/api",
+    "packages/shared"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w apps/api\" \"npm run dev -w apps/web\"",
+    "dev:api": "npm run dev -w apps/api",
+    "dev:web": "npm run dev -w apps/web",
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "typecheck": "npm run typecheck -w apps/api && npm run build -w apps/web",
+    "db:emit": "prisma contract emit",
+    "db:init": "prisma db init",
+    "db:plan": "prisma migration plan",
+    "db:migrate": "prisma db migrate",
+    "db:status": "prisma migration status"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prisma": "^8.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2"
+  },
+  "dependencies": {
+    "@prisma/orm-family-sql": "^8.0.1",
+    "@prisma/orm-framework": "^8.0.1",
+    "@prisma/orm-postgres": "^8.0.1",
+    "@prisma/orm-target-postgres": "^8.0.1",
+    "@prisma/orm-toolchain": "^8.0.1",
+    "@types/pg": "^8.23.1",
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1",
+    "temporal-polyfill": "^1.0.9"
+  }
+}

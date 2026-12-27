@@ -1,0 +1,22 @@
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: workos-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: workos_user
+      POSTGRES_PASSWORD: Bhagalpur@31
+      POSTGRES_DB: workos_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - workos_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U workos_user -d workos_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  workos_postgres_data:

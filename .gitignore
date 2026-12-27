@@ -1,0 +1,31 @@
+@'
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Build outputs
+dist/
+build/
+coverage/
+
+# Logs
+*.log
+logs/
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+
+# Test output
+.nyc_output/
+
+# Temporary files
+*.tmp
+*.temp
+'@ | Set-Content -Path .\.gitignore -Encoding utf8

@@ -1,0 +1,141 @@
+// use prisma-8
+capabilities {
+  +postgres17
+  +postgresDriver
+}
+
+enum MembershipRole {
+  @@type("pg/text@1")
+  OWNER   = "owner"
+  ADMIN   = "admin"
+  MANAGER = "manager"
+  MEMBER  = "member"
+}
+
+enum ProjectStatus {
+  @@type("pg/text@1")
+  ACTIVE    = "active"
+  COMPLETED = "completed"
+  ARCHIVED  = "archived"
+}
+
+enum TaskStatus {
+  @@type("pg/text@1")
+  TODO        = "todo"
+  IN_PROGRESS = "in_progress"
+  IN_REVIEW   = "in_review"
+  DONE        = "done"
+}
+
+enum TaskPriority {
+  @@type("pg/text@1")
+  LOW    = "low"
+  MEDIUM = "medium"
+  HIGH   = "high"
+  URGENT = "urgent"
+}
+
+model User {
+  id           Uuid     @id @onCreate(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+
+  ownedOrganizations Organization[] @relation("OrganizationOwner")
+  memberships        Membership[]
+  createdTasks       Task[]         @relation("TaskCreator")
+  assignedTasks      Task[]         @relation("TaskAssignee")
+  refreshTokens      RefreshToken[]
+
+  @@map("users")
+}
+
+model Organization {
+  id        Uuid     @id @onCreate(uuid())
+  name      String
+  slug      String   @unique
+  ownerId   Uuid
+  createdAt DateTime @default(now())
+
+  owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  memberships Membership[]
+  projects    Project[]
+  tasks       Task[]
+
+  @@map("organizations")
+}
+
+model Membership {
+  organizationId Uuid
+  userId         Uuid
+  role           MembershipRole @default(MEMBER)
+  createdAt      DateTime       @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([organizationId, userId])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Project {
+  id             Uuid          @id @onCreate(uuid())
+  organizationId Uuid
+  name           String
+  description    String?
+  status         ProjectStatus @default(ACTIVE)
+  createdAt      DateTime      @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  tasks        Task[]
+
+  // Enables composite foreign keys from tenant-owned tasks.
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@map("projects")
+}
+
+model Task {
+  id             Uuid         @id @onCreate(uuid())
+  organizationId Uuid
+  projectId      Uuid
+  createdById    Uuid
+  assigneeId     Uuid?
+  title          String
+  description    String?
+  status         TaskStatus   @default(TODO)
+  priority       TaskPriority @default(MEDIUM)
+  dueAt          DateTime?
+  createdAt      DateTime     @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  project      Project      @relation(
+    fields: [projectId, organizationId],
+    references: [id, organizationId],
+    onDelete: Cascade
+  )
+  creator  User  @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  assignee User? @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, projectId, status])
+  @@index([organizationId, assigneeId, status])
+  @@map("tasks")
+}
+
+model RefreshToken {
+  id        Uuid     @id @onCreate(uuid())
+  userId    Uuid
+  familyId  Uuid?
+  tokenHash String   @unique
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([familyId, revokedAt])
+  @@map("refresh_tokens")
+}
