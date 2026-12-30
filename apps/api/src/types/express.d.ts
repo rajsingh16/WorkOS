@@ -4,6 +4,11 @@ declare global {
         auth?: {
           userId: string;
         };
+        
+        organization?: {
+          organizationId: string;
+          role: "owner" | "admin" | "manager" | "member";
+        };
       }
     }
   }

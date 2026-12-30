@@ -4,10 +4,10 @@ import cors from "cors";
 import { pinoHttp } from "pino-http";
 import authRoutes from "./modules/auth/auth.routes.js";
 
-
 import { env } from "./config/env.js";
 import healthRoutes from "./modules/health/health.routes.js";
 import cookieParser from "cookie-parser";
+import organizationRoutes from "./modules/organizations/organization.routes.js";
 
 const app = express();
 
@@ -38,6 +38,7 @@ app.use(cookieParser());
 // API routes
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/organizations", organizationRoutes);
 
 // Unknown route handling
 app.use((_req, res) => {
