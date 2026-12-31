@@ -12,6 +12,14 @@ enum MembershipRole {
   MEMBER  = "member"
 }
 
+enum InvitationStatus {
+  @@type("pg/text@1")
+  PENDING  = "pending"
+  ACCEPTED = "accepted"
+  EXPIRED  = "expired"
+  REVOKED  = "revoked"
+}
+
 enum ProjectStatus {
   @@type("pg/text@1")
   ACTIVE    = "active"
@@ -35,6 +43,12 @@ enum TaskPriority {
   URGENT = "urgent"
 }
 
+enum WorkspaceStatus {
+  @@type("pg/text@1")
+  ACTIVE = "active"
+  ARCHIVED = "archived"
+}
+
 model User {
   id           Uuid     @id @onCreate(uuid())
   name         String
@@ -47,6 +61,12 @@ model User {
   createdTasks       Task[]         @relation("TaskCreator")
   assignedTasks      Task[]         @relation("TaskAssignee")
   refreshTokens      RefreshToken[]
+  sentInvitations    Invitation[] @relation("InvitationInviter")
+  acceptedInvitations Invitation[] @relation("InvitationAccepter")
+  createdWorkspaces Workspace[] @relation("WorkspaceCreator")
+  workspaceMemberships WorkspaceMembership[]
+  createdProjects Project[] @relation("ProjectCreator")
+  ownedProjects Project[] @relation("ProjectOwner")
 
   @@map("users")
 }
@@ -60,8 +80,10 @@ model Organization {
 
   owner       User         @relation("OrganizationOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   memberships Membership[]
+  invitations Invitation[]
   projects    Project[]
   tasks       Task[]
+  workspaces  Workspace[]
 
   @@map("organizations")
 }
@@ -74,6 +96,7 @@ model Membership {
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspaceMemberships WorkspaceMembership[]
 
   @@id([organizationId, userId])
   @@index([userId])
@@ -83,18 +106,113 @@ model Membership {
 model Project {
   id             Uuid          @id @onCreate(uuid())
   organizationId Uuid
+  workspaceId    Uuid
+  slug           String
+  createdById    Uuid
+  ownerId        Uuid
   name           String
   description    String?
   status         ProjectStatus @default(ACTIVE)
   createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @default(now())
+  startAt        DateTime?
+  dueAt          DateTime?
+  completedAt    DateTime?
+  archivedAt     DateTime?
+  statusBeforeArchive ProjectStatus?
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  workspace    Workspace @relation(fields: [workspaceId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  creator      User @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  owner        User @relation("ProjectOwner", fields: [ownerId], references: [id], onDelete: Restrict)
   tasks        Task[]
+  boards       Board[]
 
   // Enables composite foreign keys from tenant-owned tasks.
   @@unique([id, organizationId])
+  @@unique([id, workspaceId, organizationId])
+  @@unique([workspaceId, slug])
   @@index([organizationId, status])
+  @@index([workspaceId, status])
+  @@index([organizationId, workspaceId])
   @@map("projects")
+}
+
+model Workspace {
+  id             Uuid @id @onCreate(uuid())
+  organizationId Uuid
+  name           String
+  slug           String
+  description    String?
+  createdById    Uuid
+  status         WorkspaceStatus @default(ACTIVE)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+  archivedAt     DateTime?
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy User @relation("WorkspaceCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  memberships WorkspaceMembership[]
+  projects Project[]
+
+  @@unique([organizationId, slug])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@map("workspaces")
+}
+
+model WorkspaceMembership {
+  workspaceId Uuid
+  organizationId Uuid
+  userId Uuid
+  addedById Uuid
+  createdAt DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  organization Membership @relation(fields: [organizationId, userId], references: [organizationId, userId], onDelete: Cascade)
+  addedBy User @relation(fields: [addedById], references: [id], onDelete: Restrict)
+
+  @@id([workspaceId, userId])
+  @@index([organizationId, userId])
+  @@map("workspace_memberships")
+}
+
+model Board {
+  id             Uuid @id @onCreate(uuid())
+  projectId      Uuid @unique
+  organizationId Uuid
+  name           String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+
+  project Project @relation(fields: [projectId, organizationId], references: [id, organizationId], onDelete: Cascade)
+  columns BoardColumn[]
+
+  @@unique([id, projectId, organizationId])
+  @@map("boards")
+}
+
+model BoardColumn {
+  id             Uuid @id @onCreate(uuid())
+  boardId        Uuid
+  projectId      Uuid
+  organizationId Uuid
+  name           String
+  status         TaskStatus
+  defaultFor     TaskStatus?
+  rank           String
+  color          String?
+  wipLimit       Int?
+  archivedAt     DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
+
+  board Board @relation(fields: [boardId, projectId, organizationId], references: [id, projectId, organizationId], onDelete: Cascade)
+  tasks Task[]
+
+  @@unique([boardId, defaultFor])
+  @@unique([id, projectId, organizationId, status])
+  @@map("board_columns")
 }
 
 model Task {
@@ -107,8 +225,15 @@ model Task {
   description    String?
   status         TaskStatus   @default(TODO)
   priority       TaskPriority @default(MEDIUM)
+  startAt        DateTime?
   dueAt          DateTime?
+  completedAt    DateTime?
+  archivedAt     DateTime?
+  statusBeforeArchive TaskStatus?
+  columnId       Uuid?
+  rank           String?
   createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   project      Project      @relation(
@@ -117,9 +242,11 @@ model Task {
     onDelete: Cascade
   )
   creator  User  @relation("TaskCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  column BoardColumn? @relation(fields: [columnId, projectId, organizationId, status], references: [id, projectId, organizationId, status], onDelete: NoAction)
   assignee User? @relation("TaskAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
 
   @@index([organizationId, projectId, status])
+  @@index([columnId, archivedAt])
   @@index([organizationId, assigneeId, status])
   @@map("tasks")
 }
@@ -138,4 +265,28 @@ model RefreshToken {
   @@index([userId, expiresAt])
   @@index([familyId, revokedAt])
   @@map("refresh_tokens")
+}
+
+model Invitation {
+  id             Uuid           @id @onCreate(uuid())
+  organizationId Uuid
+  email          String
+  role           MembershipRole
+  tokenHash      String         @unique
+  inviterId      Uuid
+  status         InvitationStatus @default(PENDING)
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  acceptedById   Uuid?
+  revokedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  inviter      User         @relation("InvitationInviter", fields: [inviterId], references: [id], onDelete: Restrict)
+  acceptedBy   User?        @relation("InvitationAccepter", fields: [acceptedById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId, status, email])
+  @@index([expiresAt, status])
+  @@map("invitations")
 }

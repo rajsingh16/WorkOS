@@ -17,7 +17,7 @@ export class EmailAlreadyRegisteredError extends Error {
   }
 }
 
-function createOrganizationSlug(name: string): string {
+export function createOrganizationSlug(name: string): string {
   const base = name
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -175,6 +175,7 @@ export async function loginUser(input: LoginInput) {
     await tx.orm.public.RefreshToken.create({
       id: randomUUID(),
       userId: user.id,
+      familyId: randomUUID(),
       tokenHash: refreshTokenHash,
       expiresAt: refreshExpiresAt,
     });

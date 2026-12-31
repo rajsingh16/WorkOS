@@ -1,0 +1,22 @@
+import { Router } from "express";
+import type { NextFunction, Request, Response } from "express";
+import { authenticate } from "../../middleware/auth.middleware.js";
+import { requireOrganizationMembership, requireOrganizationRole } from "../../middleware/organization.middleware.js";
+import { createInvitationSchema, invitationListSchema, invitationParamsSchema, tokenSchema } from "./invitation.schemas.js";
+import * as service from "./invitation.service.js";
+
+const router = Router({ mergeParams: true });
+type InvitationAction = "revoke" | "resend";
+const handle = (error: unknown, res: Response, next: NextFunction) => { const message = error instanceof Error ? error.message : ""; const map: Record<string, [number, string]> = { FORBIDDEN: [403, "You do not have permission to manage invitations."], MEMBER_EXISTS: [409, "User is already a member."], DUPLICATE_INVITATION: [409, "An active invitation already exists."] }; const entry = map[message]; if (entry) { res.status(entry[0]).json({ success: false, message: entry[1] }); return; } next(error); };
+router.use(requireOrganizationMembership);
+router.post("/", requireOrganizationRole("owner", "admin"), async (req, res, next) => { try { const b = createInvitationSchema.safeParse(req.body); if (!b.success) return res.status(400).json({ success: false, message: "Invalid invitation.", errors: b.error.issues }); const r = await service.createInvitation(req.organization!.organizationId, req.auth!.userId, b.data.email, b.data.role); res.status(201).json({ success: true, data: r }); } catch (e) { handle(e, res, next); } });
+router.get("/", requireOrganizationRole("owner", "admin"), async (req, res, next) => { try { const q = invitationListSchema.parse(req.query); res.json({ success: true, data: await service.listInvitations(req.organization!.organizationId, q.status, q.page, q.limit) }); } catch (e) { next(e); } });
+router.get("/:invitationId", requireOrganizationRole("owner", "admin"), async (req, res) => { const p = invitationParamsSchema.safeParse(req.params); if (!p.success) return res.status(400).json({ success: false, message: "Invalid invitation ID." }); const i = await service.getInvitation(p.data.organizationId, p.data.invitationId); res.status(i ? 200 : 404).json(i ? { success: true, data: i } : { success: false, message: "Invitation not found." }); });
+const changeHandler = (action: InvitationAction) => async (req: Request, res: Response, next: NextFunction) => { try { const p = invitationParamsSchema.safeParse(req.params); if (!p.success) { res.status(400).json({ success: false, message: "Invalid invitation ID." }); return; } const role = req.organization?.role; if (role !== "owner" && role !== "admin") { res.status(403).json({ success: false, message: "You do not have permission to manage invitations." }); return; } const r = await service.changeInvitation(p.data.organizationId, p.data.invitationId, action, role); res.status(r ? 200 : 404).json(r ? { success: true, data: r } : { success: false, message: "Invitation cannot be changed." }); } catch (e) { handle(e, res, next); } };
+router.post("/:invitationId/revoke", requireOrganizationRole("owner", "admin"), changeHandler("revoke"));
+router.post("/:invitationId/resend", requireOrganizationRole("owner", "admin"), changeHandler("resend"));
+
+export const publicInvitationRouter = Router();
+publicInvitationRouter.post("/preview", async (req, res) => { const b = tokenSchema.safeParse(req.body); if (!b.success) return res.status(400).json({ success: false, message: "Invalid invitation token." }); const i = await service.previewInvitation(b.data.token); res.status(i ? 200 : 404).json(i ? { success: true, data: i } : { success: false, message: "Invitation is invalid or expired." }); });
+publicInvitationRouter.post("/accept", authenticate, async (req, res) => { const b = tokenSchema.safeParse(req.body); if (!b.success) return res.status(400).json({ success: false, message: "Invalid invitation token." }); const { db } = await import("../../prisma/db.js"); const user = await db.orm.public.User.where({ id: req.auth!.userId }).first(); if (!user) return res.status(401).json({ success: false, message: "User not found." }); try { await service.acceptInvitation(b.data.token, user.id, user.email); res.status(200).json({ success: true, message: "Invitation accepted." }); } catch { res.status(400).json({ success: false, message: "Invitation is invalid, expired, or not intended for this account." }); } });
+export default router;

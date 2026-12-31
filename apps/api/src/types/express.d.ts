@@ -9,6 +9,12 @@ declare global {
           organizationId: string;
           role: "owner" | "admin" | "manager" | "member";
         };
+        workspace?: {
+          id: string;
+          status: "active" | "archived";
+        };
+        projectStatus?: "active" | "completed" | "archived";
+        projectId?: string;
       }
     }
   }

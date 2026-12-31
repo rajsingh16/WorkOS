@@ -10,6 +10,12 @@ export const updateOrganizationSchema = z
   })
   .strict();
 
+export const createOrganizationSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100),
+  })
+  .strict();
+
 export type UpdateOrganizationInput = z.infer<
   typeof updateOrganizationSchema
 >;

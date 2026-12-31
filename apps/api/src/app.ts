@@ -8,6 +8,7 @@ import { env } from "./config/env.js";
 import healthRoutes from "./modules/health/health.routes.js";
 import cookieParser from "cookie-parser";
 import organizationRoutes from "./modules/organizations/organization.routes.js";
+import { publicInvitationRouter } from "./modules/invitations/invitation.routes.js";
 
 const app = express();
 
@@ -30,7 +31,18 @@ app.use(
 );
 
 // Request logging
-app.use(pinoHttp());
+app.use(
+  pinoHttp({
+    redact: {
+      paths: [
+        "req.headers.authorization",
+        "req.headers.cookie",
+        "res.headers['set-cookie']",
+      ],
+      censor: "[REDACTED]",
+    },
+  }),
+);
 
 // Cookie parsing
 app.use(cookieParser());
@@ -39,6 +51,7 @@ app.use(cookieParser());
 app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/organizations", organizationRoutes);
+app.use("/api/v1/invitations", publicInvitationRouter);
 
 // Unknown route handling
 app.use((_req, res) => {

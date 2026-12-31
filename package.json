@@ -19,6 +19,8 @@
     "db:plan": "prisma migration plan",
     "db:migrate": "prisma db migrate",
     "db:status": "prisma migration status"
+    ,"test": "npm run test:integration"
+    ,"test:integration": "cross-env NODE_ENV=test tsx --test tests/integration.test.ts"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

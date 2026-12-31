@@ -5,15 +5,20 @@ import {
   requireOrganizationRole,
 } from "../../middleware/organization.middleware.js";
 import {
+  createOrganizationSchema,
   updateOrganizationSchema,
 } from "./organization.schemas.js";
 import {
   getOrganizationById,
+  createOrganization,
   listUserOrganizations,
   updateOrganizationName,
 } from "./organization.service.js";
 
 import memberRoutes from "../members/member.routes.js";
+import invitationRoutes, { publicInvitationRouter } from "../invitations/invitation.routes.js";
+import workspaceRoutes from "../workspaces/workspace.routes.js";
+import projectRoutes from "../projects/project.routes.js";
 
 const router = Router();
 
@@ -23,6 +28,9 @@ router.use(
     "/:organizationId/members",
     memberRoutes,
   );
+router.use("/:organizationId/invitations", invitationRoutes);
+router.use("/:organizationId/workspaces/:workspaceId/projects", projectRoutes);
+router.use("/:organizationId/workspaces", workspaceRoutes);
   
 // GET /api/v1/organizations
 // List organizations belonging to the authenticated user.
@@ -35,6 +43,35 @@ router.get("/", async (req, res, next) => {
     res.status(200).json({
       success: true,
       data: organizations,
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+// POST /api/v1/organizations
+// Create an additional organization for the authenticated user.
+router.post("/", async (req, res, next) => {
+  try {
+    const parsed = createOrganizationSchema.safeParse(req.body);
+
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "Invalid organization data.",
+        errors: parsed.error.issues,
+      });
+      return;
+    }
+
+    const organization = await createOrganization(
+      req.auth!.userId,
+      parsed.data.name,
+    );
+
+    res.status(201).json({
+      success: true,
+      data: organization,
     });
   } catch (error) {
     next(error);
