@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { enrich } from "../tasks/task.read.js";
 import type * as schemas from "./board.schemas.js";
 import { checkMoveAccess, compareRank, insertRank, WorkflowError, type Position } from "./ordering.js";
 import { placed, required, writePlacement, type Models, type Scope, type Column } from "./workflow.js";
@@ -21,11 +22,12 @@ export async function initialize(m: Models, scope: Scope) {
 
 export async function boardView(m: Models, scope: Scope, manage: boolean) {
   const board = await m.Board.where(scope).first();
-  const tasks = await m.Task.where({ ...scope, archivedAt: null }).all();
+  const tasks = await enrich(m,scope,await m.Task.where({ ...scope, archivedAt: null }).all());
   if (!board) return { board: null, columns: [], tasks: tasks.sort((a,b) => a.id.localeCompare(b.id)) };
   const all = await m.BoardColumn.where({ ...scope, boardId: board.id }).all();
   const columns = all.filter(c => !c.archivedAt).sort(compareRank);
-  const groups = new Map(columns.map(c => [c.id, [] as ReturnType<typeof placed>[]]));
+  type Card = ReturnType<typeof placed<(typeof tasks)[number]>>;
+  const groups = new Map(columns.map(c => [c.id, [] as Card[]]));
   for (const task of tasks) {
     const card = placed(task, columns);
     required(groups.get(card.columnId)).push(card);

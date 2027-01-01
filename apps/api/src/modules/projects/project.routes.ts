@@ -6,6 +6,7 @@ import { archiveProject, changeProjectOwner, changeProjectStatus, createProject,
 import { createProjectSchema, projectIdParamsSchema, projectListSchema, projectOwnerSchema, projectParamsSchema, projectStatusSchema, updateProjectSchema } from "./project.schemas.js";
 import taskRoutes from "../tasks/task.routes.js";
 import boardRoutes from "../boards/board.routes.js";
+import productivityRoutes from "../productivity/productivity.routes.js";
 import { WorkflowError } from "../boards/ordering.js";
 import type { ErrorRequestHandler } from "express";
 
@@ -28,6 +29,7 @@ router.use(async (req, res, next) => {
 });
 
 router.use("/:projectId", boardRoutes);
+router.use("/:projectId", productivityRoutes);
 router.use("/:projectId/tasks", taskRoutes);
 const workflowErrors: ErrorRequestHandler = (error, _req, res, next) => {
   if (error instanceof WorkflowError) {

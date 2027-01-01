@@ -12,4 +12,22 @@ export const updateTaskSchema = z.object({ title: z.string().trim().min(1).max(2
 export const taskStatusSchema = z.object({ status: z.enum(statuses) }).strict();
 export const taskPrioritySchema = z.object({ priority: z.enum(priorities) }).strict();
 export const taskAssigneeSchema = z.object({ assigneeId: z.uuid().nullable() }).strict();
-export const taskListSchema = z.object({ page: z.coerce.number().int().min(1).default(1), limit: z.coerce.number().int().min(1).max(100).default(25), search: z.string().trim().max(100).optional(), status: z.enum(statuses).optional(), priority: z.enum(priorities).optional(), assigneeId: z.union([z.uuid(), z.literal("unassigned")]).optional(), includeArchived: z.enum(["true", "false"]).default("false") });
+const flag = z.enum(["true", "false"]);
+const labelIds = z.union([z.string().max(2000).transform(s => s.split(",")), z.array(z.string())])
+  .pipe(z.array(z.uuid().toLowerCase()).min(1).max(50));
+export const taskListSchema = z.strictObject({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  search: z.string().trim().max(100).optional(),
+  status: z.enum(statuses).optional(),
+  priority: z.enum(priorities).optional(),
+  assigneeId: z.union([z.uuid().toLowerCase(), z.literal("unassigned")]).optional(),
+  includeArchived: flag.default("false"),
+  parentTaskId: z.uuid().toLowerCase().optional(),
+  hasSubtasks: flag.optional(),
+  labelIds: labelIds.optional(),
+  deadline: z.enum(["overdue", "upcoming", "none"]).optional(),
+  dueFrom: date.optional(),
+  dueTo: date.optional(),
+}).refine(q => !q.dueFrom || !q.dueTo || q.dueFrom <= q.dueTo, "Invalid due date range.")
+  .refine(q => q.deadline !== "none" || (!q.dueFrom && !q.dueTo), "A missing date cannot be in a range.");

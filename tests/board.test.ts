@@ -1,4 +1,5 @@
 import test, { type TestContext } from "node:test";
+import { table } from "./support/table.js";
 import express from "express";
 import { once } from "node:events";
 import { db } from "../apps/api/src/prisma/db.js";
@@ -47,32 +48,13 @@ test("completion time follows semantic transitions", () => {
   assert.equal(transition(done, "todo", new Date()).completedAt, null);
 });
 
-// Minimal equality-filter double for service checks. No database connection or migration.
-type Row = Record<string, unknown>;
-function table(rows: Row[] = []) {
-  return {
-    create(data: Row) {
-      const row = { id: randomUUID(), archivedAt: null, wipLimit: null, createdAt: new Date(), updatedAt: new Date(), ...data };
-      rows.push(row);
-      return row;
-    },
-    where(filter: Row) {
-      const matches = rows.filter(r => Object.entries(filter).every(([key, value]) => r[key] === value));
-      return {
-        all: () => matches, first: () => matches[0], forNoKeyUpdate() { return this; }, forShare() { return this; },
-        updateFirst: (patch: Row) => matches[0] && Object.assign(matches[0], patch),
-      };
-    },
-  };
-}
-
 test("initialize twice, map all legacy cards, move, warn, archive and fall back on restore", async () => {
   const scope = { organizationId: randomUUID(), projectId: randomUUID() };
   const rows = Array.from({ length: 30 }, () => ({
     ...scope, id: randomUUID(), createdAt: new Date(), updatedAt: new Date(), assigneeId: "me",
     archivedAt: null, completedAt: null, status: "todo", columnId: null, rank: null,
   }));
-  const m = { Board: table(), BoardColumn: table(), Task: table(rows) } as unknown as Models;
+  const m = { TaskLabel: table(), ChecklistItem: table(), Board: table(), BoardColumn: table(), Task: table(rows) } as unknown as Models;
   assert.equal((await boardView(m, scope, false)).tasks?.length, 30);
   const board = await initialize(m, scope);
   assert.equal((await initialize(m, scope)).id, board.id);
@@ -107,7 +89,7 @@ async function fixture(t: TestContext, provision = true) {
   const access = [{ organizationId, workspaceId, userId }];
   const m = {
     Project: table([project]), Workspace: table([workspace]), Membership: table(memberships),
-    WorkspaceMembership: table(access), Task: table(), Board: table(), BoardColumn: table(),
+    WorkspaceMembership: table(access), Task: table(), TaskLabel: table(), ChecklistItem: table(), Board: table(), BoardColumn: table(),
   } as unknown as Models;
   const original = Object.getOwnPropertyDescriptor(db, "orm")!;
   Object.defineProperty(db, "orm", { value: { public: m } });

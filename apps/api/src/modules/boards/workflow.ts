@@ -34,7 +34,7 @@ export async function workflow<T>(scope: Scope, run: (models: Models, project: P
   });
 }
 
-export function placed(task: Task, columns: Column[]) {
+export function placed<T extends Task>(task: T, columns: Column[]) {
   const column = columns.find(c => c.id === task.columnId && c.status === task.status)
     ?? columns.find(c => c.defaultFor === task.status);
   return { ...task, columnId: required(column).id, rank: task.rank ?? legacyRank(task) };
@@ -65,12 +65,22 @@ export function transition(task: Pick<Task, "status" | "completedAt">, status: S
   return { status, completedAt, updatedAt: now };
 }
 
-export function writePlacement(m: Models, task: Task, status: Status,
+export async function touchTask(m: Models, scope: Scope, id: string) {
+  const row = required(await m.Task.where({...scope,id}).forNoKeyUpdate().first());
+  return required(await m.Task.where({...scope,id,updatedAt:row.updatedAt})
+    .updateFirst({updatedAt: nextTaskTimestamp(row)}));
+}
+
+export async function writePlacement(m: Models, task: Task, status: Status,
   placement: { columnId: string | null; rank: string | null }, expectedAssigneeId?: string) {
   const { organizationId, projectId, id, columnId, rank } = task;
   const now = nextTaskTimestamp(task);
-  return m.Task.where({
+  const progressChanged = (task.status === "done") !== (status === "done");
+  const updated = await m.Task.where({
     organizationId, projectId, id, columnId, rank, status: task.status, archivedAt: null,
     ...(expectedAssigneeId === undefined ? {} : { assigneeId: expectedAssigneeId }),
   }).updateFirst({ ...placement, ...transition(task, status, now) });
+  if (updated && progressChanged && task.parentTaskId)
+    await touchTask(m, {organizationId,projectId}, task.parentTaskId);
+  return updated;
 }

@@ -1,0 +1,1306 @@
+[
+  {
+    "id": "table.checklist_items",
+    "label": "Create table \"checklist_items\"",
+    "summary": "Creates table \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"checklist_items\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"checklist_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"checklist_items\"",
+        "sql": "CREATE TABLE \"public\".\"checklist_items\" (\n  \"archivedAt\" timestamptz(3),\n  \"completed\" bool DEFAULT false NOT NULL,\n  \"completedAt\" timestamptz(3),\n  \"completedById\" uuid,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"organizationId\" uuid NOT NULL,\n  \"projectId\" uuid NOT NULL,\n  \"rank\" text NOT NULL,\n  \"taskId\" uuid NOT NULL,\n  \"title\" text NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"checklist_completion_metadata_d7883098\" CHECK (\"completed\" = (\"completedAt\" IS NOT NULL) AND \"completed\" = (\"completedById\" IS NOT NULL))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"checklist_items\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"checklist_items\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.labels",
+    "label": "Create table \"labels\"",
+    "summary": "Creates table \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"labels\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"labels\"",
+        "sql": "CREATE TABLE \"public\".\"labels\" (\n  \"archivedAt\" timestamptz(3),\n  \"color\" text NOT NULL,\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"createdById\" uuid NOT NULL,\n  \"description\" text,\n  \"id\" uuid NOT NULL,\n  \"name\" text NOT NULL,\n  \"normalizedName\" text NOT NULL,\n  \"organizationId\" uuid NOT NULL,\n  \"projectId\" uuid NOT NULL,\n  \"updatedAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"labels\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"labels\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"labels\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.task_labels",
+    "label": "Create table \"task_labels\"",
+    "summary": "Creates table \"task_labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "task_labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"task_labels\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"task_labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"task_labels\"",
+        "sql": "CREATE TABLE \"public\".\"task_labels\" (\n  \"createdAt\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"labelId\" uuid NOT NULL,\n  \"organizationId\" uuid NOT NULL,\n  \"projectId\" uuid NOT NULL,\n  \"taskId\" uuid NOT NULL,\n  PRIMARY KEY (\"taskId\", \"labelId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"task_labels\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"task_labels\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "column.public.tasks.parentTaskId",
+    "label": "Add column \"parentTaskId\" to \"tasks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "parentTaskId",
+        "table": "tasks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"parentTaskId\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "tasks",
+          "parentTaskId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"parentTaskId\" on \"tasks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"parentTaskId\"",
+        "sql": "ALTER TABLE \"public\".\"tasks\" ADD COLUMN \"parentTaskId\" uuid"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"parentTaskId\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "tasks",
+          "parentTaskId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"parentTaskId\" on \"tasks\""
+        }
+      },
+      {
+        "description": "verify column \"parentTaskId\" has type \"uuid\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "tasks",
+          "parentTaskId",
+          "uuid"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.labels.labels_id_projectId_organizationId_key",
+    "label": "Add unique constraint on \"labels\" (id, projectId, organizationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "labels_id_projectId_organizationId_key",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"labels_id_projectId_organizationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "labels_id_projectId_organizationId_key",
+          "public",
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"labels_id_projectId_organizationId_key\" on \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"labels_id_projectId_organizationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"labels\" ADD CONSTRAINT \"labels_id_projectId_organizationId_key\" UNIQUE (\"id\", \"projectId\", \"organizationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"labels_id_projectId_organizationId_key\" exists on (id, projectId, organizationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "labels_id_projectId_organizationId_key",
+          "public",
+          "\"public\".\"labels\"",
+          "u",
+          "[\"id\",\"projectId\",\"organizationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.labels.labels_projectId_normalizedName_key",
+    "label": "Add unique constraint on \"labels\" (projectId, normalizedName)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "labels_projectId_normalizedName_key",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"labels_projectId_normalizedName_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "labels_projectId_normalizedName_key",
+          "public",
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"labels_projectId_normalizedName_key\" on \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"labels_projectId_normalizedName_key\"",
+        "sql": "ALTER TABLE \"public\".\"labels\" ADD CONSTRAINT \"labels_projectId_normalizedName_key\" UNIQUE (\"projectId\", \"normalizedName\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"labels_projectId_normalizedName_key\" exists on (projectId, normalizedName)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "labels_projectId_normalizedName_key",
+          "public",
+          "\"public\".\"labels\"",
+          "u",
+          "[\"projectId\",\"normalizedName\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "checkConstraint.tasks.tasks_not_own_parent_a30f01aa",
+    "label": "Add check constraint \"tasks_not_own_parent_a30f01aa\" on \"tasks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "checkConstraint",
+        "name": "tasks_not_own_parent_a30f01aa",
+        "table": "tasks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"tasks_not_own_parent_a30f01aa\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tasks_not_own_parent_a30f01aa",
+          "public",
+          "\"public\".\"tasks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"tasks_not_own_parent_a30f01aa\" on \"tasks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add check constraint \"tasks_not_own_parent_a30f01aa\"",
+        "sql": "ALTER TABLE \"public\".\"tasks\" ADD CONSTRAINT \"tasks_not_own_parent_a30f01aa\" CHECK (\"parentTaskId\" <> \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify check constraint \"tasks_not_own_parent_a30f01aa\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4)) AS \"result\"",
+        "params": [
+          "tasks_not_own_parent_a30f01aa",
+          "public",
+          "\"public\".\"tasks\"",
+          "c"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.tasks.tasks_id_projectId_organizationId_key",
+    "label": "Add unique constraint on \"tasks\" (id, projectId, organizationId)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "tasks_id_projectId_organizationId_key",
+        "table": "tasks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"tasks_id_projectId_organizationId_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tasks_id_projectId_organizationId_key",
+          "public",
+          "\"public\".\"tasks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"tasks_id_projectId_organizationId_key\" on \"tasks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"tasks_id_projectId_organizationId_key\"",
+        "sql": "ALTER TABLE \"public\".\"tasks\" ADD CONSTRAINT \"tasks_id_projectId_organizationId_key\" UNIQUE (\"id\", \"projectId\", \"organizationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"tasks_id_projectId_organizationId_key\" exists on (id, projectId, organizationId)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "tasks_id_projectId_organizationId_key",
+          "public",
+          "\"public\".\"tasks\"",
+          "u",
+          "[\"id\",\"projectId\",\"organizationId\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.checklist_items.checklist_items_completedById_idx_47fde12d",
+    "label": "Create index \"checklist_items_completedById_idx_47fde12d\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "checklist_items_completedById_idx_47fde12d",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"checklist_items_completedById_idx_47fde12d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items_completedById_idx_47fde12d\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"checklist_items_completedById_idx_47fde12d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"checklist_items_completedById_idx_47fde12d\"",
+        "sql": "CREATE INDEX \"checklist_items_completedById_idx_47fde12d\" ON \"public\".\"checklist_items\" (\"completedById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"checklist_items_completedById_idx_47fde12d\" exists on \"checklist_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items_completedById_idx_47fde12d\"",
+          "i",
+          "I",
+          "\"public\".\"checklist_items\"",
+          "btree",
+          "[\"completedById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.checklist_items.checklist_items_createdById_idx_8bf640ed",
+    "label": "Create index \"checklist_items_createdById_idx_8bf640ed\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "checklist_items_createdById_idx_8bf640ed",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"checklist_items_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"checklist_items_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"checklist_items_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"checklist_items_createdById_idx_8bf640ed\" ON \"public\".\"checklist_items\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"checklist_items_createdById_idx_8bf640ed\" exists on \"checklist_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"checklist_items\"",
+          "btree",
+          "[\"createdById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.checklist_items.checklist_items_taskId_projectId_organizationId_idx_d5b584dc",
+    "label": "Create index \"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "checklist_items_taskId_projectId_organizationId_idx_d5b584dc",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\"",
+        "sql": "CREATE INDEX \"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\" ON \"public\".\"checklist_items\" (\"taskId\", \"projectId\", \"organizationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\" exists on \"checklist_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_items_taskId_projectId_organizationId_idx_d5b584dc\"",
+          "i",
+          "I",
+          "\"public\".\"checklist_items\"",
+          "btree",
+          "[\"taskId\",\"projectId\",\"organizationId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.checklist_items.checklist_project_archive_fcaec312",
+    "label": "Create index \"checklist_project_archive_fcaec312\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "checklist_project_archive_fcaec312",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"checklist_project_archive_fcaec312\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_project_archive_fcaec312\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"checklist_project_archive_fcaec312\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"checklist_project_archive_fcaec312\"",
+        "sql": "CREATE INDEX \"checklist_project_archive_fcaec312\" ON \"public\".\"checklist_items\" (\"organizationId\", \"projectId\", \"archivedAt\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"checklist_project_archive_fcaec312\" exists on \"checklist_items\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"checklist_project_archive_fcaec312\"",
+          "i",
+          "I",
+          "\"public\".\"checklist_items\"",
+          "btree",
+          "[\"organizationId\",\"projectId\",\"archivedAt\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.labels.labels_createdById_idx_8bf640ed",
+    "label": "Create index \"labels_createdById_idx_8bf640ed\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "labels_createdById_idx_8bf640ed",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"labels_createdById_idx_8bf640ed\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels_createdById_idx_8bf640ed\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"labels_createdById_idx_8bf640ed\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"labels_createdById_idx_8bf640ed\"",
+        "sql": "CREATE INDEX \"labels_createdById_idx_8bf640ed\" ON \"public\".\"labels\" (\"createdById\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"labels_createdById_idx_8bf640ed\" exists on \"labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"labels_createdById_idx_8bf640ed\"",
+          "i",
+          "I",
+          "\"public\".\"labels\"",
+          "btree",
+          "[\"createdById\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.labels.labels_projectId_organizationId_idx_c933f812",
+    "label": "Create index \"labels_projectId_organizationId_idx_c933f812\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "labels_projectId_organizationId_idx_c933f812",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"labels_projectId_organizationId_idx_c933f812\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"labels_projectId_organizationId_idx_c933f812\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"labels_projectId_organizationId_idx_c933f812\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"labels_projectId_organizationId_idx_c933f812\"",
+        "sql": "CREATE INDEX \"labels_projectId_organizationId_idx_c933f812\" ON \"public\".\"labels\" (\"projectId\", \"organizationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"labels_projectId_organizationId_idx_c933f812\" exists on \"labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"labels_projectId_organizationId_idx_c933f812\"",
+          "i",
+          "I",
+          "\"public\".\"labels\"",
+          "btree",
+          "[\"projectId\",\"organizationId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.task_labels.task_labels_labelId_projectId_organizationId_idx_a04dd5ea",
+    "label": "Create index \"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\" on \"task_labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "task_labels_labelId_projectId_organizationId_idx_a04dd5ea",
+        "table": "task_labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\"",
+        "sql": "CREATE INDEX \"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\" ON \"public\".\"task_labels\" (\"labelId\", \"projectId\", \"organizationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\" exists on \"task_labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels_labelId_projectId_organizationId_idx_a04dd5ea\"",
+          "i",
+          "I",
+          "\"public\".\"task_labels\"",
+          "btree",
+          "[\"labelId\",\"projectId\",\"organizationId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.task_labels.task_labels_organizationId_projectId_idx_5305efd9",
+    "label": "Create index \"task_labels_organizationId_projectId_idx_5305efd9\" on \"task_labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "task_labels_organizationId_projectId_idx_5305efd9",
+        "table": "task_labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"task_labels_organizationId_projectId_idx_5305efd9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels_organizationId_projectId_idx_5305efd9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"task_labels_organizationId_projectId_idx_5305efd9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"task_labels_organizationId_projectId_idx_5305efd9\"",
+        "sql": "CREATE INDEX \"task_labels_organizationId_projectId_idx_5305efd9\" ON \"public\".\"task_labels\" (\"organizationId\", \"projectId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"task_labels_organizationId_projectId_idx_5305efd9\" exists on \"task_labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels_organizationId_projectId_idx_5305efd9\"",
+          "i",
+          "I",
+          "\"public\".\"task_labels\"",
+          "btree",
+          "[\"organizationId\",\"projectId\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.task_labels.task_labels_taskId_projectId_organizationId_idx_d5b584dc",
+    "label": "Create index \"task_labels_taskId_projectId_organizationId_idx_d5b584dc\" on \"task_labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "task_labels_taskId_projectId_organizationId_idx_d5b584dc",
+        "table": "task_labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"task_labels_taskId_projectId_organizationId_idx_d5b584dc\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels_taskId_projectId_organizationId_idx_d5b584dc\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"task_labels_taskId_projectId_organizationId_idx_d5b584dc\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"task_labels_taskId_projectId_organizationId_idx_d5b584dc\"",
+        "sql": "CREATE INDEX \"task_labels_taskId_projectId_organizationId_idx_d5b584dc\" ON \"public\".\"task_labels\" (\"taskId\", \"projectId\", \"organizationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"task_labels_taskId_projectId_organizationId_idx_d5b584dc\" exists on \"task_labels\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"task_labels_taskId_projectId_organizationId_idx_d5b584dc\"",
+          "i",
+          "I",
+          "\"public\".\"task_labels\"",
+          "btree",
+          "[\"taskId\",\"projectId\",\"organizationId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tasks.tasks_parentTaskId_projectId_organizationId_idx_220d8bf9",
+    "label": "Create index \"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\" on \"tasks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tasks_parentTaskId_projectId_organizationId_idx_220d8bf9",
+        "table": "tasks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\"",
+        "sql": "CREATE INDEX \"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\" ON \"public\".\"tasks\" (\"parentTaskId\", \"projectId\", \"organizationId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\" exists on \"tasks\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tasks_parentTaskId_projectId_organizationId_idx_220d8bf9\"",
+          "i",
+          "I",
+          "\"public\".\"tasks\"",
+          "btree",
+          "[\"parentTaskId\",\"projectId\",\"organizationId\"]",
+          "[0,0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.checklist_items.checklist_items_completedById_fkey",
+    "label": "Add foreign key \"checklist_items_completedById_fkey\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "checklist_items_completedById_fkey",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"checklist_items_completedById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "checklist_items_completedById_fkey",
+          "public",
+          "\"public\".\"checklist_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"checklist_items_completedById_fkey\" on \"checklist_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"checklist_items_completedById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"checklist_items\"\nADD CONSTRAINT \"checklist_items_completedById_fkey\"\nFOREIGN KEY (\"completedById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"checklist_items_completedById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "checklist_items_completedById_fkey",
+          "public",
+          "\"public\".\"checklist_items\"",
+          "f",
+          "[\"completedById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.checklist_items.checklist_items_createdById_fkey",
+    "label": "Add foreign key \"checklist_items_createdById_fkey\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "checklist_items_createdById_fkey",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"checklist_items_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "checklist_items_createdById_fkey",
+          "public",
+          "\"public\".\"checklist_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"checklist_items_createdById_fkey\" on \"checklist_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"checklist_items_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"checklist_items\"\nADD CONSTRAINT \"checklist_items_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"checklist_items_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "checklist_items_createdById_fkey",
+          "public",
+          "\"public\".\"checklist_items\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.checklist_items.checklist_items_taskId_projectId_organizationId_fkey",
+    "label": "Add foreign key \"checklist_items_taskId_projectId_organizationId_fkey\" on \"checklist_items\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "checklist_items_taskId_projectId_organizationId_fkey",
+        "table": "checklist_items"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"checklist_items_taskId_projectId_organizationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "checklist_items_taskId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"checklist_items\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"checklist_items_taskId_projectId_organizationId_fkey\" on \"checklist_items\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"checklist_items_taskId_projectId_organizationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"checklist_items\"\nADD CONSTRAINT \"checklist_items_taskId_projectId_organizationId_fkey\"\nFOREIGN KEY (\"taskId\", \"projectId\", \"organizationId\")\nREFERENCES \"public\".\"tasks\" (\"id\", \"projectId\", \"organizationId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"checklist_items_taskId_projectId_organizationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "checklist_items_taskId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"checklist_items\"",
+          "f",
+          "[\"taskId\",\"projectId\",\"organizationId\"]",
+          "\"public\".\"tasks\"",
+          "[\"id\",\"projectId\",\"organizationId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.labels.labels_createdById_fkey",
+    "label": "Add foreign key \"labels_createdById_fkey\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "labels_createdById_fkey",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"labels_createdById_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "labels_createdById_fkey",
+          "public",
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"labels_createdById_fkey\" on \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"labels_createdById_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"labels\"\nADD CONSTRAINT \"labels_createdById_fkey\"\nFOREIGN KEY (\"createdById\")\nREFERENCES \"public\".\"users\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"labels_createdById_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "labels_createdById_fkey",
+          "public",
+          "\"public\".\"labels\"",
+          "f",
+          "[\"createdById\"]",
+          "\"public\".\"users\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.labels.labels_projectId_organizationId_fkey",
+    "label": "Add foreign key \"labels_projectId_organizationId_fkey\" on \"labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "labels_projectId_organizationId_fkey",
+        "table": "labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"labels_projectId_organizationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "labels_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"labels_projectId_organizationId_fkey\" on \"labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"labels_projectId_organizationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"labels\"\nADD CONSTRAINT \"labels_projectId_organizationId_fkey\"\nFOREIGN KEY (\"projectId\", \"organizationId\")\nREFERENCES \"public\".\"projects\" (\"id\", \"organizationId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"labels_projectId_organizationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "labels_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"labels\"",
+          "f",
+          "[\"projectId\",\"organizationId\"]",
+          "\"public\".\"projects\"",
+          "[\"id\",\"organizationId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.task_labels.task_labels_labelId_projectId_organizationId_fkey",
+    "label": "Add foreign key \"task_labels_labelId_projectId_organizationId_fkey\" on \"task_labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "task_labels_labelId_projectId_organizationId_fkey",
+        "table": "task_labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"task_labels_labelId_projectId_organizationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "task_labels_labelId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"task_labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"task_labels_labelId_projectId_organizationId_fkey\" on \"task_labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"task_labels_labelId_projectId_organizationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"task_labels\"\nADD CONSTRAINT \"task_labels_labelId_projectId_organizationId_fkey\"\nFOREIGN KEY (\"labelId\", \"projectId\", \"organizationId\")\nREFERENCES \"public\".\"labels\" (\"id\", \"projectId\", \"organizationId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"task_labels_labelId_projectId_organizationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "task_labels_labelId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"task_labels\"",
+          "f",
+          "[\"labelId\",\"projectId\",\"organizationId\"]",
+          "\"public\".\"labels\"",
+          "[\"id\",\"projectId\",\"organizationId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.task_labels.task_labels_taskId_projectId_organizationId_fkey",
+    "label": "Add foreign key \"task_labels_taskId_projectId_organizationId_fkey\" on \"task_labels\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "task_labels_taskId_projectId_organizationId_fkey",
+        "table": "task_labels"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"task_labels_taskId_projectId_organizationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "task_labels_taskId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"task_labels\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"task_labels_taskId_projectId_organizationId_fkey\" on \"task_labels\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"task_labels_taskId_projectId_organizationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"task_labels\"\nADD CONSTRAINT \"task_labels_taskId_projectId_organizationId_fkey\"\nFOREIGN KEY (\"taskId\", \"projectId\", \"organizationId\")\nREFERENCES \"public\".\"tasks\" (\"id\", \"projectId\", \"organizationId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"task_labels_taskId_projectId_organizationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "task_labels_taskId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"task_labels\"",
+          "f",
+          "[\"taskId\",\"projectId\",\"organizationId\"]",
+          "\"public\".\"tasks\"",
+          "[\"id\",\"projectId\",\"organizationId\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.tasks.tasks_parentTaskId_projectId_organizationId_fkey",
+    "label": "Add foreign key \"tasks_parentTaskId_projectId_organizationId_fkey\" on \"tasks\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "tasks_parentTaskId_projectId_organizationId_fkey",
+        "table": "tasks"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"tasks_parentTaskId_projectId_organizationId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tasks_parentTaskId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"tasks\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"tasks_parentTaskId_projectId_organizationId_fkey\" on \"tasks\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"tasks_parentTaskId_projectId_organizationId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"tasks\"\nADD CONSTRAINT \"tasks_parentTaskId_projectId_organizationId_fkey\"\nFOREIGN KEY (\"parentTaskId\", \"projectId\", \"organizationId\")\nREFERENCES \"public\".\"tasks\" (\"id\", \"projectId\", \"organizationId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"tasks_parentTaskId_projectId_organizationId_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "tasks_parentTaskId_projectId_organizationId_fkey",
+          "public",
+          "\"public\".\"tasks\"",
+          "f",
+          "[\"parentTaskId\",\"projectId\",\"organizationId\"]",
+          "\"public\".\"tasks\"",
+          "[\"id\",\"projectId\",\"organizationId\"]",
+          "a",
+          "a"
+        ]
+      }
+    ]
+  }
+]

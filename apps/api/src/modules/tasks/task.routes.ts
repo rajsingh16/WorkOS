@@ -2,7 +2,8 @@ import { Router } from "express";
 import { db } from "../../prisma/db.js";
 import { hasWorkspaceMember } from "../workspaces/workspace.service.js";
 import { taskParamsSchema, taskIdParamsSchema, taskListSchema, createTaskSchema, updateTaskSchema, taskStatusSchema, taskPrioritySchema, taskAssigneeSchema } from "./task.schemas.js";
-import { archiveTask, changeTaskAssignee, changeTaskPriority, changeTaskStatus, createTask, getTask, listTasks, restoreTask, updateTask } from "./task.service.js";
+import { archiveTask, changeTaskAssignee, changeTaskPriority, changeTaskStatus, createTask, getTask, restoreTask, updateTask } from "./task.service.js";
+import { listTasks, readTask } from "./task.read.js";
 
 const router = Router({ mergeParams: true });
 const elevated = (role: string) => role === "owner" || role === "admin";
@@ -36,7 +37,8 @@ router.get("/", async (req, res, next) => {
   try {
     const q = taskListSchema.safeParse(req.query); if (!q.success) return res.status(400).json({ success: false, errors: q.error.issues });
     if (!elevated(req.organization!.role) && req.organization!.role !== "manager" && !(await hasWorkspaceMember(req.organization!.organizationId, req.workspace!.id, req.auth!.userId))) return res.status(404).json({ success: false, message: "Workspace not found." });
-    res.json({ success: true, data: await listTasks(req.organization!.organizationId, req.projectId!, q.data, await canViewArchivedTasks(req)) });
+    const scope = { organizationId:req.organization!.organizationId, projectId:req.projectId! };
+    res.json({ success: true, data: await listTasks(scope, q.data, await canViewArchivedTasks(req), req.workspace!.id, elevated(req.organization!.role)) });
   } catch (e) { next(e); }
 });
 
@@ -54,8 +56,9 @@ router.post("/", async (req, res, next) => {
 router.get("/:taskId", async (req, res, next) => {
   try {
     const p = idParams(req); if (!p.success) return invalid(res, "Invalid task ID.");
-    const task = await getTask(p.data.organizationId, p.data.projectId, p.data.taskId);
-    if (!task || (task.archivedAt && !(await canViewArchivedTasks(req)))) return res.status(404).json({ success: false, message: "Task not found." });
+    const {organizationId,projectId,taskId,workspaceId} = p.data;
+    const task = await readTask({organizationId,projectId},taskId,await canViewArchivedTasks(req),workspaceId,elevated(req.organization!.role));
+    if (!task) return res.status(404).json({ success: false, message: "Task not found." });
     if (!elevated(req.organization!.role) && !(await hasWorkspaceMember(p.data.organizationId, p.data.workspaceId, req.auth!.userId))) return res.status(404).json({ success: false, message: "Task not found." });
     res.json({ success: true, data: task });
   } catch (e) { next(e); }

@@ -12,8 +12,16 @@
       "model": "Board",
       "namespace": "public"
     },
+    "checklist_items": {
+      "model": "ChecklistItem",
+      "namespace": "public"
+    },
     "invitations": {
       "model": "Invitation",
+      "namespace": "public"
+    },
+    "labels": {
+      "model": "Label",
       "namespace": "public"
     },
     "memberships": {
@@ -30,6 +38,10 @@
     },
     "refresh_tokens": {
       "model": "RefreshToken",
+      "namespace": "public"
+    },
+    "task_labels": {
+      "model": "TaskLabel",
       "namespace": "public"
     },
     "tasks": {
@@ -488,6 +500,212 @@
               "table": "board_columns"
             }
           },
+          "ChecklistItem": {
+            "fields": {
+              "archivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "completed": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "completedById": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "rank": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "taskId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "completer": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "completedById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "creator": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "task": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "taskId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "archivedAt": {
+                  "column": "archivedAt"
+                },
+                "completed": {
+                  "column": "completed"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "completedById": {
+                  "column": "completedById"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "organizationId": {
+                  "column": "organizationId"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "rank": {
+                  "column": "rank"
+                },
+                "taskId": {
+                  "column": "taskId"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "checklist_items"
+            }
+          },
           "Invitation": {
             "fields": {
               "acceptedAt": {
@@ -703,6 +921,190 @@
               },
               "namespaceId": "public",
               "table": "invitations"
+            }
+          },
+          "Label": {
+            "fields": {
+              "archivedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "color": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "createdById": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "normalizedName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "creator": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "createdById"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "User",
+                  "namespace": "public"
+                }
+              },
+              "project": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Project",
+                  "namespace": "public"
+                }
+              },
+              "taskLabels": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "labelId",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "TaskLabel",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "archivedAt": {
+                  "column": "archivedAt"
+                },
+                "color": {
+                  "column": "color"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "createdById": {
+                  "column": "createdById"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "normalizedName": {
+                  "column": "normalizedName"
+                },
+                "organizationId": {
+                  "column": "organizationId"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "labels"
             }
           },
           "Membership": {
@@ -1150,6 +1552,23 @@
                   "namespace": "public"
                 }
               },
+              "labels": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Label",
+                  "namespace": "public"
+                }
+              },
               "organization": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1464,6 +1883,13 @@
                   "kind": "scalar"
                 }
               },
+              "parentTaskId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
               "priority": {
                 "nullable": false,
                 "type": {
@@ -1562,6 +1988,25 @@
                   "namespace": "public"
                 }
               },
+              "checklistItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "taskId",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "ChecklistItem",
+                  "namespace": "public"
+                }
+              },
               "column": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -1616,6 +2061,26 @@
                   "namespace": "public"
                 }
               },
+              "parentTask": {
+                "cardinality": "N:1",
+                "nullable": true,
+                "on": {
+                  "localFields": [
+                    "parentTaskId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              },
               "project": {
                 "cardinality": "N:1",
                 "nullable": false,
@@ -1631,6 +2096,44 @@
                 },
                 "to": {
                   "model": "Project",
+                  "namespace": "public"
+                }
+              },
+              "subtasks": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "parentTaskId",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              },
+              "taskLabels": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "taskId",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "TaskLabel",
                   "namespace": "public"
                 }
               }
@@ -1667,6 +2170,9 @@
                 "organizationId": {
                   "column": "organizationId"
                 },
+                "parentTaskId": {
+                  "column": "parentTaskId"
+                },
                 "priority": {
                   "column": "priority"
                 },
@@ -1694,6 +2200,111 @@
               },
               "namespaceId": "public",
               "table": "tasks"
+            }
+          },
+          "TaskLabel": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "labelId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "organizationId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "projectId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "taskId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "label": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "labelId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Label",
+                  "namespace": "public"
+                }
+              },
+              "task": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "taskId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "targetFields": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                "to": {
+                  "model": "Task",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "labelId": {
+                  "column": "labelId"
+                },
+                "organizationId": {
+                  "column": "organizationId"
+                },
+                "projectId": {
+                  "column": "projectId"
+                },
+                "taskId": {
+                  "column": "taskId"
+                }
+              },
+              "namespaceId": "public",
+              "table": "task_labels"
             }
           },
           "User": {
@@ -1765,6 +2376,51 @@
                 },
                 "to": {
                   "model": "Task",
+                  "namespace": "public"
+                }
+              },
+              "completedItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "completedById"
+                  ]
+                },
+                "to": {
+                  "model": "ChecklistItem",
+                  "namespace": "public"
+                }
+              },
+              "createdItems": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "ChecklistItem",
+                  "namespace": "public"
+                }
+              },
+              "createdLabels": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "createdById"
+                  ]
+                },
+                "to": {
+                  "model": "Label",
                   "namespace": "public"
                 }
               },
@@ -2516,6 +3172,216 @@
                 }
               ]
             },
+            "checklist_items": {
+              "checks": [
+                {
+                  "expression": "\"completed\" = (\"completedAt\" IS NOT NULL) AND \"completed\" = (\"completedById\" IS NOT NULL)",
+                  "name": "checklist_completion_metadata_d7883098",
+                  "prefix": "checklist_completion_metadata"
+                }
+              ],
+              "columns": {
+                "archivedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "completed": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "completedById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "organizationId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "projectId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "rank": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "taskId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "checklist_items_completedById_idx_47fde12d"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "completedById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "checklist_items_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "checklist_items_taskId_projectId_organizationId_idx_d5b584dc"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "taskId",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "checklist_items"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "completedById"
+                  ],
+                  "name": "checklist_items_completedById_idx_47fde12d",
+                  "prefix": "checklist_items_completedById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "checklist_items_createdById_idx_8bf640ed",
+                  "prefix": "checklist_items_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "taskId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "name": "checklist_items_taskId_projectId_organizationId_idx_d5b584dc",
+                  "prefix": "checklist_items_taskId_projectId_organizationId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organizationId",
+                    "projectId",
+                    "archivedAt"
+                  ],
+                  "name": "checklist_project_archive_fcaec312",
+                  "prefix": "checklist_project_archive",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "invitations": {
               "checks": [
                 {
@@ -2751,6 +3617,165 @@
                 {
                   "columns": [
                     "tokenHash"
+                  ]
+                }
+              ]
+            },
+            "labels": {
+              "columns": {
+                "archivedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": true,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "color": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "createdById": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "normalizedName": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false
+                },
+                "organizationId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "projectId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "labels_createdById_idx_8bf640ed"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "createdById"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "labels"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "users"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "labels_projectId_organizationId_idx_c933f812"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "labels"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "projects"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdById"
+                  ],
+                  "name": "labels_createdById_idx_8bf640ed",
+                  "prefix": "labels_createdById_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "name": "labels_projectId_organizationId_idx_c933f812",
+                  "prefix": "labels_projectId_organizationId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "projectId",
+                    "normalizedName"
                   ]
                 }
               ]
@@ -3374,8 +4399,137 @@
                 }
               ]
             },
+            "task_labels": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "labelId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "organizationId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "projectId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "taskId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "task_labels_labelId_projectId_organizationId_idx_a04dd5ea"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "labelId",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "task_labels"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "labels"
+                  }
+                },
+                {
+                  "index": {
+                    "name": "task_labels_taskId_projectId_organizationId_idx_d5b584dc"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "taskId",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "task_labels"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "labelId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "name": "task_labels_labelId_projectId_organizationId_idx_a04dd5ea",
+                  "prefix": "task_labels_labelId_projectId_organizationId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "organizationId",
+                    "projectId"
+                  ],
+                  "name": "task_labels_organizationId_projectId_idx_5305efd9",
+                  "prefix": "task_labels_organizationId_projectId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "taskId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "name": "task_labels_taskId_projectId_organizationId_idx_d5b584dc",
+                  "prefix": "task_labels_taskId_projectId_organizationId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "taskId",
+                  "labelId"
+                ]
+              },
+              "uniques": []
+            },
             "tasks": {
               "checks": [
+                {
+                  "expression": "\"parentTaskId\" <> \"id\"",
+                  "name": "tasks_not_own_parent_a30f01aa",
+                  "prefix": "tasks_not_own_parent"
+                },
                 {
                   "expression": "\"priority\" IN ('low', 'medium', 'high', 'urgent')",
                   "name": "tasks_priority_check_4fb75310",
@@ -3458,6 +4612,11 @@
                   "codecId": "pg/uuid@1",
                   "dataType": "pg/uuid",
                   "nullable": false
+                },
+                "parentTaskId": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": true
                 },
                 "priority": {
                   "codecId": "pg/text@1",
@@ -3624,6 +4783,29 @@
                 },
                 {
                   "index": {
+                    "name": "tasks_parentTaskId_projectId_organizationId_idx_220d8bf9"
+                  },
+                  "source": {
+                    "columns": [
+                      "parentTaskId",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  },
+                  "target": {
+                    "columns": [
+                      "id",
+                      "projectId",
+                      "organizationId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "tasks"
+                  }
+                },
+                {
+                  "index": {
                     "name": "tasks_projectId_organizationId_idx_c933f812"
                   },
                   "onDelete": "cascade",
@@ -3712,6 +4894,16 @@
                 },
                 {
                   "columns": [
+                    "parentTaskId",
+                    "projectId",
+                    "organizationId"
+                  ],
+                  "name": "tasks_parentTaskId_projectId_organizationId_idx_220d8bf9",
+                  "prefix": "tasks_parentTaskId_projectId_organizationId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
                     "projectId",
                     "organizationId"
                   ],
@@ -3725,7 +4917,15 @@
                   "id"
                 ]
               },
-              "uniques": []
+              "uniques": [
+                {
+                  "columns": [
+                    "id",
+                    "projectId",
+                    "organizationId"
+                  ]
+                }
+              ]
             },
             "users": {
               "columns": {
@@ -4149,10 +5349,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "1d72c26ed973c540684265b24c14b1f0cdfb4d5560e006f93c8693c9845009b8"
+    "storageHash": "16c9cdedc7cbc16ce4212c91849fc20219e77030d28ebf2dfc65ede348fdcd53"
   },
   "execution": {
-    "executionHash": "5b4e9be1b90d741957f88155d6ed8d19d4043204d64dc752bdb8de480e93ee5b",
+    "executionHash": "4230926a51675703cc8340f9c6d160787f9b45c1c3835b3fa0b92a49cada6d16",
     "mutations": {
       "defaults": [
         {
@@ -4183,7 +5383,29 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "checklist_items",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "invitations",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "labels",
             "field": "id",
             "namespace": "public"
           }
